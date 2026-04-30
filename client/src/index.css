@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* Force the JS entry point to avoid the .css extension error */
+@plugin "daisyui/index.js";
