@@ -5,6 +5,7 @@ import AuthLayout from "../layouts/AuthLayout";
 import Login from "../pages/login/Login";
 import Register from "../pages/register/Register";
 import ChatPage from "../pages/chat/ChatPage";
+import ProtectedRoute from "./ProtectedRoute";
 
 export const router = createBrowserRouter([
   {
@@ -18,8 +19,8 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: "/chat", // ADD THIS LINE
-    element: <ChatPage />,
+    element: <ProtectedRoute />, // Protect everything inside
+    children: [{ path: "/chat", element: <ChatPage /> }],
   },
   {
     path: "/",

@@ -8,7 +8,6 @@ dotenv.config({ path: "./.env" });
 
 const server = http.createServer(app);
 
-// 1. Initialize Socket.io
 const io = new Server(server, {
   cors: {
     origin: process.env.CORS_ORIGIN || "http://localhost:5173",
@@ -16,8 +15,7 @@ const io = new Server(server, {
   },
 });
 
-// 2. Track online users: { firebaseUid: socketId }
-const userSocketMap = {};
+const userSocketMap = {}; // { userId: socketId }
 
 export const getReceiverSocketId = (receiverId) => {
   return userSocketMap[receiverId];
@@ -25,18 +23,36 @@ export const getReceiverSocketId = (receiverId) => {
 
 io.on("connection", (socket) => {
   const userId = socket.handshake.query.userId;
-  console.log("🟢 User connected:", socket.id, "UID:", userId);
 
   if (userId && userId !== "undefined") {
     userSocketMap[userId] = socket.id;
+    console.log(`🟢 User connected: ${socket.id} (UID: ${userId})`);
   }
 
-  // Send the list of online users to everyone
+  // 1. Online Users Status
   io.emit("getOnlineUsers", Object.keys(userSocketMap));
 
+  // 2. Typing Indicator Logic
+  socket.on("typing", ({ receiverId, senderId }) => {
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    if (receiverSocketId) {
+      // Send to specific user that someone is typing to them
+      io.to(receiverSocketId).emit("displayTyping", senderId);
+    }
+  });
+
+  socket.on("stopTyping", ({ receiverId }) => {
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("hideTyping");
+    }
+  });
+
   socket.on("disconnect", () => {
-    console.log("🔴 User disconnected:", socket.id);
-    delete userSocketMap[userId];
+    if (userId) {
+      console.log(`🔴 User disconnected: ${socket.id} (UID: ${userId})`);
+      delete userSocketMap[userId];
+    }
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
   });
 });
