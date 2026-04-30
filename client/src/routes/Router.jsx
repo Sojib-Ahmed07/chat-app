@@ -4,6 +4,7 @@ import Home from "../pages/Home/Home";
 import AuthLayout from "../layouts/AuthLayout";
 import Login from "../pages/login/Login";
 import Register from "../pages/register/Register";
+import ChatPage from "../pages/chat/ChatPage";
 
 export const router = createBrowserRouter([
   {
@@ -17,6 +18,10 @@ export const router = createBrowserRouter([
     ],
   },
   {
+    path: "/chat", // ADD THIS LINE
+    element: <ChatPage />,
+  },
+  {
     path: "/",
     element: <AuthLayout />,
     children: [
@@ -27,7 +32,7 @@ export const router = createBrowserRouter([
       {
         path: "/register",
         element: <Register />,
-      }
+      },
     ],
   },
 ]);

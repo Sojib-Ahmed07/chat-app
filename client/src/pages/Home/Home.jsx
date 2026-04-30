@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const Home = () => {
   return (
@@ -20,9 +21,12 @@ const Home = () => {
               communities. Secure, encrypted, and absolutely free.
             </p>
             <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
-              <button className="btn btn-primary btn-lg shadow-xl shadow-primary/20">
+              <Link
+                to="/chat"
+                className="btn btn-primary btn-lg shadow-xl shadow-primary/20"
+              >
                 Start Chatting
-              </button>
+              </Link>
               <button className="btn btn-ghost btn-lg gap-2">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

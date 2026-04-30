@@ -7,6 +7,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../firebase/firebase.config";
 import AuthContext from "./AuthContext";
+import axios from "axios";
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -32,12 +33,28 @@ const AuthProvider = ({ children }) => {
 
   // 4. Observer: Listen for user state changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          // Fetch extra details (avatar, username) from our Node server
+          const response = await axios.get(
+            `http://localhost:8000/api/v1/users/profile/${firebaseUser.uid}`,
+          );
+
+          // Merge Firebase auth data with MongoDB profile data
+          setUser({
+            ...firebaseUser,
+            dbData: response.data.user,
+          });
+        } catch (error) {
+          console.error("Error fetching MongoDB profile:", error);
+          setUser(firebaseUser); // Fallback to just firebase data
+        }
+      } else {
+        setUser(null);
+      }
       setLoading(false);
     });
-
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 

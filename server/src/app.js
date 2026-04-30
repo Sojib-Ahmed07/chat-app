@@ -19,8 +19,12 @@ app.use(cookieParser())
 
 // Routes import
 import userRouter from './routes/user.routes.js'
+import messageRouter from './routes/message.routes.js'
 
 // Routes declaration
 app.use("/api/v1/users", userRouter)
+app.use("/api/v1/messages", messageRouter)
+
+export default app;
 
 export { app }
